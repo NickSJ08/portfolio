@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Notes Pipeline · Nick Lin</title>
+<meta name="description" content="A meeting notes pipeline that turns recordings into summaries, decisions and action items on my own hardware, and never sends anything without me.">
+<meta property="og:title" content="A meeting notes pipeline that never sends anything on its own">
+<meta property="og:description" content="Recordings in, summary, decisions and action items out, all on my own network, with email and tasks gated by me.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --ink:#1d1d1b; --muted:#5f5e58; --line:#e2e0d8;
+  --accent:#c2410c; --accent-soft:#fbe7dc; --ok:#2f7d4f; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161614; --surface:#1f1f1c; --ink:#ecebe6; --muted:#a3a198; --line:#33322e;
+    --accent:#f0814a; --accent-soft:#3a2418; --ok:#6cc08f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161614; --surface:#1f1f1c; --ink:#ecebe6; --muted:#a3a198; --line:#33322e;
+  --accent:#f0814a; --accent-soft:#3a2418; --ok:#6cc08f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:56px 16px 80px}
+header{margin-bottom:56px}
+.kicker{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.15;margin:10px 0 14px;font-weight:600}
+.lede{font-size:18px;color:var(--muted);max-width:640px;margin:0}
+.links{margin-top:18px;display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+a{color:var(--accent);text-underline-offset:3px}
+nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+nav.toc a{font-family:var(--mono);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);background:var(--surface)}
+nav.toc a:hover{border-color:var(--accent)}
+section.project{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px 28px;margin-bottom:28px}
+.num{font-family:var(--mono);font-size:13px;color:var(--muted)}
+h2{font-size:26px;line-height:1.25;margin:6px 0 6px;font-weight:600}
+.tagline{color:var(--muted);margin:0 0 20px}
+h3{font-size:14px;font-family:var(--mono);font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin:26px 0 8px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 6px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-size:24px;font-weight:600;line-height:1.2}
+.fact span{font-size:13px;color:var(--muted)}
+.stack{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:18px;border-top:1px dashed var(--line);padding-top:12px}
+figure{margin:18px 0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.diagram{width:100%;height:auto;display:block;margin:14px 0 4px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:560px){.scroll .diagram{min-width:620px}}
+.diagram text{font-family:"IBM Plex Mono",monospace;fill:var(--muted);font-size:12px}
+.diagram .label{fill:var(--ink);font-size:13px}
+.diagram .on{fill:var(--accent)}
+.diagram .off{fill:var(--line)}
+.diagram .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.diagram .box-hi{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.diagram .arrow{stroke:var(--muted);stroke-width:1.5;fill:none}
+.diagram .gate{fill:var(--surface);stroke:var(--ok);stroke-width:1.5;stroke-dasharray:4 3}
+.callout{background:var(--accent-soft);border-radius:10px;padding:14px 16px;margin:16px 0}
+.callout p:last-child{margin:0}
+footer{color:var(--muted);font-size:14px;margin-top:40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:26px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.15}
+.stat span{font-size:13px;color:var(--muted)}
+.asof{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.tag{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.card p{margin:4px 0 0;font-size:15px}
+.timeline{list-style:none;padding:0;margin:14px 0 0;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:0 0 18px 20px;margin:0}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.timeline .when{font-family:var(--mono);font-size:13px;color:var(--accent);display:block}
+.timeline li:last-child{padding-bottom:0}
+@media (max-width:560px){section.project{padding:24px 18px}}
+.back{font-family:var(--mono);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:28px}
+ol.steps{margin:0 0 12px;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<a class="back" href="./">&larr; Back to portfolio</a>
+
+<header>
+  <div class="kicker">Project 02 · Work tool</div>
+  <h1>A meeting notes pipeline that never sends anything on its own</h1>
+  <p class="lede">I built a pipeline for the meetings I run: it turns a recording into a summary, decisions and action items, keeps everything on my own network, and leaves every outgoing message for me to send.</p>
+</header>
+
+<section class="project">
+  <div class="num">How it works</div>
+  <h2>Four inputs, one summary, two human gates</h2>
+  <div class="scroll"><svg class="diagram" viewBox="0 0 760 230" role="img" aria-label="Inputs from video calls, call transcripts, in-room recordings and phone uploads go to on-prem speech to text with speaker labels, then a local language model summary, then automatic notes and chat. An email draft waits for me to send, and tasks are only created after I confirm.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+    <rect x="0" y="10" width="150" height="118" rx="8" class="box"/>
+    <text x="12" y="34" class="label">Inputs</text>
+    <text x="12" y="56">call recording</text>
+    <text x="12" y="74">call transcript</text>
+    <text x="12" y="92">laptop, in-room</text>
+    <text x="12" y="110">phone upload</text>
+    <path d="M150,69 L190,69" class="arrow" marker-end="url(#ah)"/>
+    <rect x="192" y="40" width="170" height="58" rx="8" class="box-hi"/>
+    <text x="204" y="64" class="label">Speech to text</text>
+    <text x="204" y="84">+ speakers · on-prem</text>
+    <path d="M362,69 L402,69" class="arrow" marker-end="url(#ah)"/>
+    <rect x="404" y="40" width="150" height="58" rx="8" class="box-hi"/>
+    <text x="416" y="64" class="label">Local LLM</text>
+    <text x="416" y="84">summary · actions</text>
+    <path d="M554,69 L594,69" class="arrow" marker-end="url(#ah)"/>
+    <rect x="596" y="40" width="164" height="58" rx="8" class="box"/>
+    <text x="608" y="64" class="label">Notes + chat</text>
+    <text x="608" y="84">automatic</text>
+    <path d="M479,98 L479,148" class="arrow" marker-end="url(#ah)"/>
+    <rect x="300" y="150" width="210" height="58" rx="8" class="gate"/>
+    <text x="312" y="174" class="label">Email draft → I send</text>
+    <text x="312" y="194">tasks only after I confirm</text>
+  </svg></div>
+
+  <ol class="steps">
+    <li>A recording or transcript arrives from one of four places: a video call I hosted, the call's own transcript, my laptop recording a meeting room, or an audio file I upload from my phone.</li>
+    <li>Speech-to-text with speaker labels runs on an NVIDIA Jetson machine on my own network. Long recordings are cut into 20-minute pieces so the model does not run out of memory.</li>
+    <li>A language model on the same network writes the summary, the decisions and the action items, each with an owner.</li>
+    <li>The result lands in my notes and in a chat message to me. An email draft to the attendees waits in my mailbox.</li>
+    <li>After I send the recap, the chat offers to turn the action items into tasks in the project tracker. Nothing is created until I tap confirm.</li>
+  </ol>
+</section>
+
+<section class="project">
+  <div class="num">Rules</div>
+  <h2>What I decided before writing code</h2>
+  <ul>
+    <li>Work audio and text stay on hardware I control. Both the speech model and the summarising model run on my own network.</li>
+    <li>The system writes drafts. It never sends email itself.</li>
+    <li>Nobody gets a task from a meeting summary they have not seen. Tasks wait until the recap email has gone out and I confirm.</li>
+  </ul>
+</section>
+
+<section class="project">
+  <div class="num">What real use changed</div>
+  <h2>What I only learned by running it</h2>
+
+  <h3>The input was the bottleneck</h3>
+  <p>The first version only read recordings of calls I hosted. Once it worked, I found that most of my meetings were never recorded, so the pipeline had almost nothing to process. I stopped tuning the model and added two inputs that match how my meetings happen: recording in-room meetings on my laptop and uploading audio from my phone.</p>
+
+  <h3>Action items went to the wrong person</h3>
+  <p>A call recording mixes everyone into one audio track, so the speech model sometimes merged two people and the summary assigned one person's task to another. The video platform's own transcript records each person separately and uses real names, so it became the preferred source, with the recording as a fallback. A short list of attendee names and product terms also goes to the speech model, which cut down misheard names.</p>
+
+  <div class="callout">
+    <p>One real chat had 338 members. A draft addressed to all of them would have been one click from going to most of the company. Drafts now fill in recipients only when there are 15 or fewer; above that the draft is still created with the recipient line left empty, and the chat message says so.</p>
+  </div>
+
+  <h3>The transcript stays out of the email</h3>
+  <p>Speech recognition still mishears words. Colleagues receive only the summary, decisions and action items. The full transcript stays in my notes, where I can check a quote.</p>
+
+  <h3>One change broke a second input for ten days</h3>
+  <p>I changed the summary function for the recording path and did not run the transcript path, which shared it. Transcripts failed quietly for ten days. Now every change to a shared function is followed by one real run of each input.</p>
+
+  <h3>Long meetings had to be split safely</h3>
+  <p>I tested a 25-minute recording that crosses the 20-minute split. It finished in 16.8 minutes, the timestamps ran on without a gap or overlap at the boundary, and speaker labels stayed consistent across the two pieces.</p>
+</section>
+
+<section class="project">
+  <div class="num">Stack</div>
+  <div class="stack" style="margin-top:0;border-top:0;padding-top:0">Python · NVIDIA Jetson (speech-to-text + speaker labels) · local LLM · Telegram bot · Obsidian · cron</div>
+</section>
+
+<footer>
+  This tool runs every day on my own equipment. Names, meeting content and company systems are left out of this page on purpose.
+</footer>
+
+</div>
+</body>
+</html>

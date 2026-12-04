@@ -129,41 +129,12 @@ footer{color:var(--muted);font-size:14px;margin-top:40px}
   <div class="num">02 · Work tool</div>
   <h2>A meeting notes pipeline that never sends anything on its own</h2>
   <p class="tagline">Recordings go in. A summary, decisions and action items come out.</p>
-
-  <div class="scroll"><svg class="diagram" viewBox="0 0 760 170" role="img" aria-label="Pipeline: recording, local speech to text with speaker labels, local language model summary, then outputs to notes and chat, with email and task creation gated by human confirmation">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
-    <rect x="0" y="20" width="150" height="58" rx="8" class="box"/>
-    <text x="12" y="44" class="label">Recording</text>
-    <text x="12" y="64">call · room · phone</text>
-    <path d="M150,49 L190,49" class="arrow" marker-end="url(#ah)"/>
-    <rect x="192" y="20" width="170" height="58" rx="8" class="box-hi"/>
-    <text x="204" y="44" class="label">Speech to text</text>
-    <text x="204" y="64">+ speakers · on-prem</text>
-    <path d="M362,49 L402,49" class="arrow" marker-end="url(#ah)"/>
-    <rect x="404" y="20" width="150" height="58" rx="8" class="box-hi"/>
-    <text x="416" y="44" class="label">Local LLM</text>
-    <text x="416" y="64">summary · actions</text>
-    <path d="M554,49 L594,49" class="arrow" marker-end="url(#ah)"/>
-    <rect x="596" y="20" width="164" height="58" rx="8" class="box"/>
-    <text x="608" y="44" class="label">Notes + chat</text>
-    <text x="608" y="64">automatic</text>
-    <path d="M479,78 L479,108" class="arrow" marker-end="url(#ah)"/>
-    <rect x="300" y="110" width="210" height="52" rx="8" class="gate"/>
-    <text x="312" y="132" class="label">Email draft → I send</text>
-    <text x="312" y="150">tasks only after I confirm</text>
-  </svg></div>
-
-  <h3>Rules I set before writing code</h3>
   <ul>
-    <li>Work audio and text stay on hardware I control. Speech-to-text with speaker labels and the summarising model both run on NVIDIA Jetson machines on my own network.</li>
-    <li>The system writes drafts. It never sends email itself.</li>
-    <li>Action items become tasks in the project tracker only after I tap confirm in chat and the recap email has gone out, so nobody gets a task from a meeting summary they have not seen.</li>
+    <li>Speech-to-text and the summary both run on NVIDIA Jetson machines on my own network.</li>
+    <li>It writes email drafts and never sends them. Action items become tasks only after I confirm.</li>
+    <li>Running it changed the product more than tuning did: I added in-room and phone inputs, switched to per-speaker transcripts after tasks went to the wrong person, and capped draft recipients after a 338-person chat.</li>
   </ul>
-
-  <h3>What changed the product</h3>
-  <div class="callout">
-    <p>Once the first version worked, I looked at the input and found that most of my meetings were never recorded, so the pipeline had little to process. I stopped tuning the model and added two inputs that match how my meetings happen: recording in-room meetings on my laptop and uploading audio from my phone.</p>
-  </div>
+  <p><a href="meeting-notes.html">Read the full write-up &rarr;</a></p>
   <div class="stack">Python · NVIDIA Jetson (speech-to-text + diarization) · local LLM · Telegram bot · Obsidian</div>
 </section>
 
